@@ -289,3 +289,6 @@ body.low #world .patches{padding-top:12px;margin-block:0 auto}body.low .spot{asp
 
 /* the party is held in the scenery: the puzzle and the keys step out of the way */
 #play>*{transition:opacity .35s}body:has(#finale:not([hidden])) #play>*{opacity:0}#fText,#fPay{text-shadow:0 2px 5px #000b,0 0 3px #0009}
+
+/* the save code: two small boxes, the code itself is never read by anyone */
+#sheet .copy.code{height:66px;font-size:16px;line-height:1.25;word-break:break-all}#sheet .copy.code+.big{margin-top:9px}#sheet .big+.copy.code{margin-top:18px}#sheet .news{min-height:2.7em;font-weight:900}body.low #sheet .copy.code{height:48px}
