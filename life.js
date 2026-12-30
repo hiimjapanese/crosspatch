@@ -10,8 +10,8 @@ const Life = (() => {
     const t = tall ? 't' : 'w'; if (w === 'title') return { src: `img/bg_title_${t}.webp`, q: -1, hz: tall ? .42 : .47 }; if (w === 'home' || i === OLD[w] || i == null) return { src: `img/bg_${w}_${t}.webp`, q: -1, hz: tall ? { bakery: .27, movies: .27, garden: .29, snow: .29, camp: .29, ocean: .29 }[w] || .3 : { bakery: .46, space: .56, ocean: .5, spooky: .5, camp: .48, garden: .47, snow: .48, movies: .42, home: .46 }[w] };
     return { src: `img/lv_${w}_${t}.webp`, q: i - (i > OLD[w]), hz: tall ? .42 : .47 };
   }
-  function frame(q) { const iw = tall ? 1080 : 1920, ih = tall ? 1920 : 1080, s = max(W / iw, H / ih) * (q < 0 ? 1 : 1.012), w = iw * s, h = ih * s; return { x: (W - w) / 2, y: (H - h) / 2, w, h }; }
-  function put(e, p) { const f = frame(p.q), st = e.style; e._p = p; st.backgroundImage = `url(${p.src})`; if (p.q < 0) { st.backgroundSize = `${f.w}px ${f.h}px`; st.backgroundPosition = `${f.x}px ${f.y}px`; } else { st.backgroundSize = `${f.w * 2}px ${f.h * 2}px`; st.backgroundPosition = `${f.x - p.q % 2 * f.w}px ${f.y - (p.q >> 1) * f.h}px`; } st.backgroundRepeat = 'no-repeat'; }
+  function frame(q, up = tall) { const iw = up ? 1080 : 1920, ih = up ? 1920 : 1080, s = max(W / iw, H / ih) * (q < 0 ? 1 : 1.012), w = iw * s, h = ih * s; return { x: (W - w) / 2, y: (H - h) / 2, w, h }; }
+  function put(e, p) { const f = frame(p.q, p.src.endsWith('_t.webp')), st = e.style; e._p = p; st.backgroundImage = `url(${p.src})`; if (p.q < 0) { st.backgroundSize = `${f.w}px ${f.h}px`; st.backgroundPosition = `${f.x}px ${f.y}px`; } else { st.backgroundSize = `${f.w * 2}px ${f.h * 2}px`; st.backgroundPosition = `${f.x - p.q % 2 * f.w}px ${f.y - (p.q >> 1) * f.h}px`; } st.backgroundRepeat = 'no-repeat'; }
   const ready = im => im && im.complete && im.naturalWidth, pics = {}, load = src => pics[src] ||= Object.assign(new Image(), { src, decoding: 'async' });
   /* Shows a place. w is the place, i the level (0 to 4). Without i: the level shown last, or the one that comes next. */
   function place(w, i) {
@@ -110,7 +110,7 @@ const Life = (() => {
   }
   function tick(t) { raf = 0; if (document.hidden || calm || still) return; if (t - last >= 31) { const dt = min(.08, (t - last) / 1000); last = t; T += dt; paint(dt); } raf = requestAnimationFrame(tick); }
   function wake() { if (!raf && !calm && !still) { last = performance.now(); raf = requestAnimationFrame(tick); } }
-  function shape(t) { const w = innerWidth, h = innerHeight; if (t === tall && w === W && h === H) return; const turned = t !== tall; tall = t; W = w; H = h; D = min(devicePixelRatio || 1, W < 700 ? 2 : 1.5); cv.width = W * D; cv.height = H * D; if (turned && now) { key = ''; const n = now; now = null; place(...n); } else { for (const e of bg.children) if (e._p) put(e, e._p); const on = bg.querySelector('.on'); if (on?._p) pic = { ...frame(on._p.q), hz: on._p.hz }; } if (calm) paint(0); }
+  function shape(t) { const w = View.w, h = View.h; if (t === tall && w === W && h === H) return; const turned = t !== tall; tall = t; W = w; H = h; D = min(devicePixelRatio || 1, W < 700 ? 2 : 1.5); cv.width = W * D; cv.height = H * D; cv.style.width = W + 'px'; cv.style.height = H + 'px'; for (const e of bg.children) if (e._p) put(e, e._p); if (turned && now) { key = ''; const n = now; now = null; place(...n); } else { const on = bg.querySelector('.on'); if (on?._p) pic = { ...frame(on._p.q), hz: on._p.hz }; } if (calm) paint(0); }
   addEventListener('visibilitychange', () => document.hidden || wake()); cv.addEventListener('contextrestored', () => calm && paint(0));
   /* a phone short of memory takes canvases away for a moment and shows a sad face there: hide them until they are back */
   addEventListener('contextlost', e => { if (e.target.style) e.target.style.opacity = 0; }, true); addEventListener('contextrestored', e => { if (e.target.style) e.target.style.opacity = ''; }, true);

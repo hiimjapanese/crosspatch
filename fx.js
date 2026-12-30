@@ -1,9 +1,11 @@
 /* Everything that flies: things leaping out of the squares, confetti, and the slow drifting air of each place. */
+/* The real size of the page. Never use innerWidth and innerHeight: iPhones sometimes report them wrong or too late, and then everything drawn gets stretched. */
+const View = { get w() { return document.body.clientWidth; }, get h() { return document.body.clientHeight; } };
 const Fx = (() => {
   const cv = document.getElementById('fx'), g = cv.getContext('2d'), av = document.getElementById('air'), ag = av.getContext('2d'), pics = {}; let W = 0, H = 0, D = 1, items = [], raf = 0, place = 'home', drift = 'home', motes = [], araf = 0, alast = 0, calm = false;
   const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], TAU = Math.PI * 2;
   const pic = n => pics[n] ||= Object.assign(new Image(), { src: `img/q_${n}.webp` });
-  function size() { D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; for (const [c, k] of [[cv, D], [av, 1]]) { c.width = W * k; c.height = H * k; } g.setTransform(D, 0, 0, D, 0, 0); seed(); }
+  function size() { D = Math.min(devicePixelRatio || 1, 2); W = View.w; H = View.h; for (const [c, k] of [[cv, D], [av, 1]]) { c.width = W * k; c.height = H * k; c.style.width = W + 'px'; c.style.height = H + 'px'; } g.setTransform(D, 0, 0, D, 0, 0); seed(); }
   const PAL = { home: ['#ff5d73', '#ffc845', '#3cc6b4', '#8a6bff', '#ff9ec4'], bakery: ['#ff7fa3', '#fff3e4', '#ffc845', '#8ad8d0', '#c98a4b'], space: ['#ffd54a', '#b58cff', '#6fe3ff', '#ff8ad0', '#ffffff'], ocean: ['#ffffff', '#7fe6ff', '#ff8f70', '#ffd76a', '#35b8e8'], spooky: ['#ff8a1f', '#a55cff', '#8cf03c', '#ffe27a', '#ffffff'], camp: ['#ffb02e', '#ff6a2b', '#ffe9b8', '#6fcf6a', '#fff2cc'], garden: ['#ff6f98', '#ffd23f', '#ffffff', '#b27bff', '#7fd35a'], snow: ['#ffffff', '#cfe9ff', '#8cc8ff', '#ff6b7d', '#ffe08a'], movies: ['#ffcf4a', '#ff4d5e', '#fff1cf', '#ffd98a', '#ff9d3c'] };
   // ---- bits: small colored shapes with gravity ----
   function shape(c, k, s) {   // 0 pompom, 1 star, 2 heart, 3 snippet of yarn, 4 curl of yarn, 5 button
@@ -53,6 +55,6 @@ const Fx = (() => {
   function dot(o) { ag.beginPath(); ag.arc(o.x, o.y, o.s, 0, TAU); ag.fill(); if (o.v > 0 && o.y < -14) { o.y = H + 12; o.x = R(0, W); } if (o.v < 0 && o.y > H + 14) { o.y = -12; o.x = R(0, W); } }
   function seed() { const a = AIR[drift], n = Math.round(a.n * (W < 700 ? .6 : 1)); motes = Array.from({ length: n }, (_, i) => a.new(i)); }
   function air(now) { araf = requestAnimationFrame(air); if (now - alast < 33 || document.hidden) return; alast = now; ag.clearRect(0, 0, W, H); if (calm) return; const t = now / 1000, a = AIR[drift]; for (const o of motes) { a.draw(o, t); if (o.v > 0 && !o.bat && o.y < -14) { o.y = H + 12; o.x = R(0, W); } if (o.v < 0 && o.y > H + 14) { o.y = -12; o.x = R(0, W); } } ag.globalAlpha = 1; }
-  addEventListener('resize', size); size(); araf = requestAnimationFrame(air);
-  return { burst, ring, add, rain, rays, pic, pal: () => PAL[place], place: (w, air = w) => { place = w; drift = air; seed(); }, calm: v => calm = v, clear: () => { items = []; }, get busy() { return items.length; } };
+  size(); araf = requestAnimationFrame(air);
+  return { size, burst, ring, add, rain, rays, pic, pal: () => PAL[place], place: (w, air = w) => { place = w; drift = air; seed(); }, calm: v => calm = v, clear: () => { items = []; }, get busy() { return items.length; } };
 })();
