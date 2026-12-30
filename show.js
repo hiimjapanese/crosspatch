@@ -2,7 +2,7 @@
    What performs, how, with which effects, sound and saying is listed for every answer in tools/shows.txt. Everything is drawn on the see-through layer above the page, so nothing on the page ever moves and typing goes on. */
 const Show = (() => {
   const { sin, cos, PI, abs, min, max, floor, hypot } = Math, TAU = PI * 2, R = (a, b) => a + Math.random() * (b - a), pick = a => a[floor(Math.random() * a.length)], cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, F = 208, COLS = 4, N = 12, INTRO = .62, LEAVE = .38;
-  const sheets = {}, half = n => PAIRS[n]?.[1] ? 3 * F : 0, sheet = n => { const f = PAIRS[n]?.[0] || 't_' + n; return sheets[f] ||= Object.assign(new Image(), { decoding: 'async', src: `img/${f}.webp` }); }, ready = im => im && im.complete && im.naturalWidth; let live = [], calm = false, queue = 0;
+  const sheets = {}, half = n => PAIRS[n]?.[1] ? 3 * F : 0, sheet = n => { const f = PAIRS[n]?.[0] || 't_' + n; return sheets[f] ||= Pic(`img/${f}.webp`, { decoding: 'async' }); }, ready = im => im && im.complete && im.naturalWidth; let live = [], calm = false, queue = 0;
   const seg = (p, a, b) => cl((p - a) / (b - a)), io = p => p * p * (3 - 2 * p), out = p => 1 - (1 - p) ** 3, back = p => 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2, hop = u => 4 * u * (1 - u), land = u => max(0, 1 - min(u, 1 - u) * 7), hold = (p, a, b, c, d) => io(seg(p, a, b)) * (1 - io(seg(p, c, d))), el = p => p <= 0 ? 0 : p >= 1 ? 1 : 1 + 2 ** (-9 * p) * sin((p * 10 - .75) * 2.1), base = (r, L = .42) => [L * sin(r), L * (1 - cos(r)), r], late = (p, a) => p > a ? 1 - (p - a) / (1 - a) : 1;
   const steps = (p, n, f = io) => { const b = p * n, i = min(n - 1, floor(b)); return (i + f(cl((b - i) * 1.5))) / n; };
 

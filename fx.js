@@ -4,7 +4,7 @@ const View = { get w() { return document.body.clientWidth; }, get h() { return d
 const Fx = (() => {
   const cv = document.getElementById('fx'), g = cv.getContext('2d'), av = document.getElementById('air'), ag = av.getContext('2d'), pics = {}; let W = 0, H = 0, D = 1, items = [], raf = 0, place = 'home', drift = 'home', motes = [], araf = 0, alast = 0, calm = false;
   const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], TAU = Math.PI * 2;
-  const pic = n => pics[n] ||= Object.assign(new Image(), { src: `img/q_${n}.webp` });
+  const pic = n => pics[n] ||= Pic(`img/q_${n}.webp`);
   function size() { D = Math.min(devicePixelRatio || 1, 2); W = View.w; H = View.h; for (const [c, k] of [[cv, D], [av, 1]]) { c.width = W * k; c.height = H * k; c.style.width = W + 'px'; c.style.height = H + 'px'; } g.setTransform(D, 0, 0, D, 0, 0); seed(); }
   const PAL = { home: ['#ff5d73', '#ffc845', '#3cc6b4', '#8a6bff', '#ff9ec4'], bakery: ['#ff7fa3', '#fff3e4', '#ffc845', '#8ad8d0', '#c98a4b'], space: ['#ffd54a', '#b58cff', '#6fe3ff', '#ff8ad0', '#ffffff'], ocean: ['#ffffff', '#7fe6ff', '#ff8f70', '#ffd76a', '#35b8e8'], spooky: ['#ff8a1f', '#a55cff', '#8cf03c', '#ffe27a', '#ffffff'], camp: ['#ffb02e', '#ff6a2b', '#ffe9b8', '#6fcf6a', '#fff2cc'], garden: ['#ff6f98', '#ffd23f', '#ffffff', '#b27bff', '#7fd35a'], snow: ['#ffffff', '#cfe9ff', '#8cc8ff', '#ff6b7d', '#ffe08a'], movies: ['#ffcf4a', '#ff4d5e', '#fff1cf', '#ffd98a', '#ff9d3c'] };
   // ---- bits: small colored shapes with gravity ----

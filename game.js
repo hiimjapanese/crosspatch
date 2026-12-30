@@ -21,7 +21,8 @@ function place(w, i) {
 function ribbon(t, small) { const b = $('ribbon'); b.firstChild.textContent = small; b.lastChild.textContent = t; b.getAnimations().forEach(a => a.cancel()); b.animate(Bears.calm ? [{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .85 }, { opacity: 0 }] : [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.3) rotate(-8deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.08) rotate(1deg)', offset: .13 }, { opacity: 1, transform: 'translate(-50%,-50%)', offset: .2 }, { opacity: 1, transform: 'translate(-50%,-50%)', offset: .84 }, { opacity: 0, transform: 'translate(-50%,-90%) scale(.9)' }], { duration: 2300, easing: 'ease-out' }); }
 for (const e of ['keydown', 'pointerdown']) addEventListener(e, () => $('ribbon').getAnimations().forEach(a => a.cancel()), true);
 function title() { G = null; show('title'); Life.progress(1, true); place('title'); Sound.play('home'); Sound.level(1); Title.open(total() >= ALL, home); }
-function show(v) { if (v !== 'title') Title.close(); Show.stop(); Voice.stop(); view = v; body.dataset.view = v; for (const m of document.querySelectorAll('.view')) m.hidden = m.id !== v; }
+let hush = 0; addEventListener('click', e => { if (performance.now() < hush) { e.stopPropagation(); e.preventDefault(); } }, true);   // pressing Play twice must not also press what appears under it
+function show(v) { if (v !== 'title') { if (view === 'title') hush = performance.now() + 500; Title.close(); } Show.stop(); Voice.stop(); view = v; body.dataset.view = v; for (const m of document.querySelectorAll('.view')) m.hidden = m.id !== v; }
 const mood = n => n < 4 ? 'grump' : n < 12 ? pick(['grump', 'idle']) : 'idle';
 let eye = null;   // sees which cards of the first page are on the screen: only those move
 const homeline = n => pick(HOMELINES.filter(l => l[0] <= n).pop()[1]);

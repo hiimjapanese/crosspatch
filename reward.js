@@ -59,7 +59,7 @@ const Reward = (() => {
 
   /* Little balls of yarn fly from the word to the counter, which then counts up. */
   function fly(from, to, n, land) {
-    const im = Fx.yarn ||= Object.assign(new Image(), { src: 'img/yarn.webp' }), c = Math.min(6, 1 + Math.round(n / 6)); if (Bears.calm) return land();
+    const im = Fx.yarn ||= Pic('img/yarn.webp'), c = Math.min(6, 1 + Math.round(n / 6)); if (Bears.calm) return land();
     for (let i = 0; i < c; i++) Fx.add({ t: -i * .07, life: .85, draw(g, dt) { this.t += dt; if (this.t < 0) return; const p = Math.min(1, this.t / this.life), e = p * p * (3 - 2 * p), [x0, y0] = from, x = x0 + (to[0] - x0) * e + Math.sin(p * Math.PI) * (i % 2 ? 46 : -30), y = y0 + (to[1] - y0) * e - Math.sin(p * Math.PI) * 60, s = 30 - 10 * e; if (im.naturalWidth && p < 1) { g.translate(x, y); g.rotate(p * 9); g.drawImage(im, -s / 2, -s / 2, s, s); } } });
     setTimeout(land, 760 + c * 40);
   }
