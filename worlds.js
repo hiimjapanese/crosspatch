@@ -1,0 +1,28 @@
+/* The eight places: names, colors, who lives there, what they say, and which little thing is on each patch. */
+const BEARS = { patch: 'Crosspatch', honey: 'Honey', cinna: 'Cinnamon', luna: 'Luna', blue: 'Blueberry', flurry: 'Flurry', domino: 'Domino', specs: 'Specs', rosie: 'Rosie' };
+const WORLDS = {
+  bakery: { name: 'Bear Bakery', about: 'Baking and sweets', c: '#d8315f', d: '#7d1740', s: '#ffd9df', bears: ['patch', 'honey', 'cinna'], props: ['cupcake', 'donut', 'loaf', 'cookie', 'pie'], titles: ['Cupcake', 'Donut', 'Fresh Loaf', 'Cookie', 'Cherry Pie'],
+    hi: 'I bake. I do not smile while I bake.', yes: ['Baked to perfection!', 'Sweet!', 'That one rose nicely!', 'You\u2019re on a roll!', 'Icing on the cake!', 'Smells like a right answer!'], no: ['Hmm, a bit underbaked.', 'That one needs more time in the oven.'], end: 'Fine. That was delicious.' },
+  space: { name: 'Bear in Space', about: 'Planets and rockets', c: '#7a3fd6', d: '#331a78', s: '#e2d6ff', bears: ['patch', 'luna', 'blue'], props: ['rocket', 'planet', 'star', 'ufo', 'moon'], titles: ['Rocket', 'Ringed Planet', 'Lucky Star', 'Flying Saucer', 'Moonbeam'],
+    hi: 'It\u2019s quiet up here. I like quiet.', yes: ['Out of this world!', 'We have liftoff!', 'Stellar!', 'To the moon!', 'One small word for a bear!', 'Houston, we have an answer!'], no: ['Houston, we have a typo.', 'That one drifted off course.'], end: 'All right, that was out of this world.' },
+  ocean: { name: 'Under the Sea', about: 'Boats, beaches and fish', c: '#0b7fb8', d: '#064a78', s: '#cdeefb', bears: ['patch', 'blue', 'flurry'], props: ['fish', 'shell', 'starfish', 'anchor', 'whale'], titles: ['Clownfish', 'Seashell', 'Starfish', 'Anchor', 'Little Whale'],
+    hi: 'My yarn is wet. I hope you\u2019re happy.', yes: ['Making waves!', 'Shell yeah!', 'Swimmingly done!', 'You\u2019re a deep thinker!', 'Fin-tastic!', 'Whale done!'], no: ['Something\u2019s fishy there.', 'That one sank.'], end: 'Okay, I had a whale of a time.' },
+  spooky: { name: 'Boo Manor', about: 'Halloween and spooky things', c: '#e2620b', d: '#4a1a78', s: '#ffe0bf', bears: ['patch', 'luna', 'domino'], props: ['pumpkin', 'ghost', 'candycorn', 'cauldron', 'broom'], titles: ['Pumpkin', 'Friendly Ghost', 'Candy Corn', 'Witch\u2019s Brew', 'Broomstick'],
+    hi: 'I\u2019m not scared. You\u2019re scared.', yes: ['Boo-tiful!', 'Fang-tastic!', 'Wickedly good!', 'That gave me chills!', 'Creepy how good you are!', 'What a treat!'], no: ['That\u2019s a trick, not a treat.', 'Boo. Try again.'], end: 'I screamed. With joy. Tell no one.' },
+  camp: { name: 'Camp Snoring Bear', about: 'Camping and the woods', c: '#c4501a', d: '#1f4a3a', s: '#ffe2bd', bears: ['patch', 'cinna', 'specs'], props: ['tent', 'campfire', 'smore', 'lantern', 'acorn'], titles: ['Tent', 'Campfire', 'S\u2019more', 'Lantern', 'Acorn'],
+    hi: 'I live in the woods. This is just my house.', yes: ['Happy camper!', 'You lit that one up!', 'I want s\u2019more of that!', 'Trail blazer!', 'That\u2019s in-tents!', 'Scout\u2019s honor, that\u2019s right!'], no: ['Lost the trail there.', 'A bit damp. Try another match.'], end: 'That warmed my grumpy heart.' },
+  garden: { name: 'Garden Party', about: 'Flowers, bugs and vegetables', c: '#2f8a2e', d: '#1b5426', s: '#dcf5c4', bears: ['patch', 'rosie', 'honey'], props: ['sunflower', 'tulip', 'carrot', 'ladybug', 'wateringcan'], titles: ['Sunflower', 'Tulip', 'Carrot', 'Ladybug', 'Watering Can'],
+    hi: 'A flower looked at me. I looked away first.', yes: ['Bloomin\u2019 brilliant!', 'You planted that perfectly!', 'Un-be-leaf-able!', 'Bee-autiful!', 'You\u2019re growing on me!', 'Fresh pick!'], no: ['That\u2019s a weed. Pull it up.', 'It didn\u2019t sprout.'], end: 'Fine, I stopped to smell the roses.' },
+  snow: { name: 'Snowy Village', about: 'Winter and cozy things', c: '#1e74c4', d: '#123f80', s: '#d9ecff', bears: ['patch', 'flurry', 'domino'], props: ['snowflake', 'snowman', 'mitten', 'cocoa', 'sled'], titles: ['Snowflake', 'Snowman', 'Mitten', 'Hot Cocoa', 'Sled'],
+    hi: 'I should be hibernating.', yes: ['Snow way!', 'Ice work!', 'Cool as a polar bear!', 'You\u2019re on a slippery streak!', 'That warmed me up!', 'Sleighed it!'], no: ['Brr, not that one.', 'You slipped on that one.'], end: 'Worth waking up for. Barely.' },
+  movies: { name: 'Movie Night', about: 'Films, stars and popcorn', c: '#c41832', d: '#6a0b22', s: '#ffe2b0', bears: ['patch', 'specs', 'rosie'], props: ['popcorn', 'filmreel', 'clapper', 'ticket', 'trophy'], titles: ['Popcorn', 'Film Reel', 'Clapperboard', 'Golden Ticket', 'Trophy'],
+    hi: 'I only like the previews.', yes: ['And the winner is\u2026 you!', 'Blockbuster!', 'Two paws up!', 'Oscar-worthy!', 'That\u2019s a take!', 'Standing ovation!'], no: ['Cut! Take two.', 'That scene needs a rewrite.'], end: 'I\u2019m not crying. It\u2019s the popcorn salt.' }
+};
+const WKEYS = Object.keys(WORLDS);
+const HOMELINES = [
+  [0, ['Hmph. My quilt is all gray. I suppose you want to fix it.', 'I\u2019m not grumpy. This is my face.', 'Don\u2019t pet me. Well. Maybe once.']],
+  [3, ['A bit of color. I didn\u2019t hate it.', 'You\u2019re still here? Good. I mean, whatever.', 'I almost smiled. Don\u2019t make it a thing.']],
+  [10, ['My quilt is getting warm. So am I.', 'I told Honey about you. Only nice things.', 'Come on, one more patch.']],
+  [22, ['Best quilt in the woods. Best company, too.', 'I practiced smiling. Look!', 'You make it hard to be grumpy.']],
+  [40, ['Every patch, sewn by you. I\u2019m the happiest bear there is!', 'Hug? Hug.', 'It\u2019s finished, and I never want to take it off!']]
+];

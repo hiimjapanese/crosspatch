@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" class="nocodes">
+<head>
+<meta charset="utf-8">
+<title>Crosspatch</title>
+<meta name="description" content="A cozy crossword game with crocheted teddy bears."><meta name="robots" content="noindex">
+<meta property="og:title" content="Crosspatch"><meta property="og:description" content="A cozy crossword game with crocheted teddy bears."><meta property="og:type" content="website"><meta property="og:url" content="https://hiimjapanese.github.io/crosspatch/"><meta property="og:image" content="https://hiimjapanese.github.io/crosspatch/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Crosspatch"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>/* iPhones and iPads get no manifest: then the Home Screen icon opens the address with the quilt code */if(!('standalone' in navigator))document.head.append(Object.assign(document.createElement('link'),{rel:'manifest',href:'manifest.webmanifest'}))</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1d5560">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-view="title">
+<div id="scene"><div id="bg"><div></div><div></div></div><canvas id="life" aria-hidden="true"></canvas></div>
+<canvas id="air" aria-hidden="true"></canvas>
+
+<main id="title" class="view">
+  <h1 id="tName" aria-label="Crosspatch"></h1>
+  <div id="tStage"></div>
+  <button class="big" id="tPlay">Play</button>
+</main>
+
+<main id="home" class="view" hidden>
+  <section class="hero">
+    <h1><img src="img/w_logo.webp" alt="Crosspatch" width="900" height="200"></h1>
+    <div class="host"><p class="say" id="homeSay" aria-live="polite"></p><button class="bearbtn" id="homeBear" aria-label="Pet Crosspatch"></button></div>
+    <div class="row">
+      <button class="big" id="bGo"></button>
+      <button class="big alt" id="bDay"></button>
+    </div>
+    <nav class="dock" aria-label="More">
+      <button id="bCloset"><i style="--i:0"></i><b>Closet</b><small></small></button>
+      <button id="bQuilt"><i style="--i:1"></i><b>Quilt</b><small></small></button>
+      <button id="bStory"><i style="--i:2"></i><b>Story</b><small></small></button>
+      <button id="bDays"><i style="--i:3"></i><b>Days</b><small></small></button>
+      <button id="bSet"><i style="--i:4"></i><b>Settings</b><small></small></button>
+    </nav>
+    <div class="row small">
+      <a class="pill" id="bApp" target="_blank" rel="noopener" hidden></a>
+    </div>
+  </section>
+  <section class="cards" id="cards" aria-label="Places"></section>
+</main>
+
+<main id="world" class="view" hidden>
+  <header class="bar"><button class="ic" data-go="home" aria-label="Back to all places"></button><h2 id="wName"></h2><button class="seg" id="wSeg"></button></header>
+  <p id="wSub"></p>
+  <div class="patches" id="wList"></div>
+  <div class="stage" id="wStage"></div>
+</main>
+
+<main id="play" class="view" hidden>
+  <header class="bar"><button class="ic" id="pBack" aria-label="Back"></button><h2 id="pName"></h2><span class="tally"><span id="pCount"></span><span id="pYarn"><i class="yarn"></i><b></b></span></span><button class="seg" id="pSeg"></button><button class="ic" id="pHint" aria-label="Hints"></button><button class="ic" id="pSet" aria-label="Settings"></button></header>
+  <div class="stage" id="pStage"></div>
+  <div id="boardBox"><div id="board" role="grid" aria-label="Crossword"></div></div>
+  <div id="clue"><button class="ic" id="cPrev" aria-label="Previous clue"></button><button id="cText" aria-label="Current clue. Press for the list of all clues"><span><i></i><b></b></span></button><button class="ic" id="cNext" aria-label="Next clue"></button><button class="ic" id="cMic" aria-label="Say the answer" aria-pressed="false"></button></div>
+  <div id="keys" aria-label="Keyboard"></div>
+  <aside id="lists"></aside>
+</main>
+
+<main id="quilt" class="view" hidden>
+  <header class="bar"><button class="ic" data-go="home" aria-label="Back"></button><h2>My quilt</h2><span id="qCount"></span></header>
+  <div class="cloth"><div id="qGrid"></div></div>
+  <div class="host"><button class="bearbtn" id="quiltBear" aria-label="Pet Crosspatch"></button><p class="say" id="quiltSay"></p></div>
+</main>
+
+<main id="closet" class="view" hidden>
+  <header class="bar"><button class="ic" data-go="home" aria-label="Back"></button><h2>The closet</h2><span class="purse"><i class="yarn"></i><b id="kYarn"></b></span></header>
+  <div class="kleft"><div class="stage" id="kStage"></div><b id="kName"></b><div id="kFaces" role="group" aria-label="Which bear"></div></div>
+  <div class="kright"><div id="kTabs" role="group" aria-label="Kind of clothes"></div><div id="kGrid"></div></div>
+  <div class="kinfo"><p aria-live="polite"><b id="kWhat"></b><span id="kLine"></span></p><button class="big" id="kBuy"></button></div>
+</main>
+
+<section id="story" hidden>
+  <header class="bar"><h2 id="sName"></h2><button class="seg" id="sSkip">Skip</button></header>
+  <button id="sGo" aria-label="Go on"></button>
+  <div class="talkbox"><div id="sBox" aria-live="polite"><b id="sWho"></b><p id="sText"></p></div><div id="sCard" hidden></div></div>
+  <div class="stage" id="sStage"></div>
+  <p id="sDots"><i></i><span>Tap to go on</span></p>
+</section>
+
+<div id="ribbon" aria-hidden="true"><small></small><b></b></div>
+
+<section id="finale" hidden aria-live="polite">
+  <img id="fSign" alt=""><div class="fmid"><div class="stage" id="fStage"></div><div id="fPatch"></div></div>
+  <p id="fText"></p><div id="fPay"><p><i class="yarn"></i><b></b><em></em></p><small></small></div><div class="row"><button class="big" id="fNext"></button><button class="big alt" id="fQuilt">See my quilt</button></div>
+</section>
+<div id="shade" hidden></div>
+<section id="sheet" role="dialog" aria-modal="true" hidden></section>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script src="gen.js"></script>
+<script src="puzzles.js"></script>
+<script src="worlds.js"></script>
+<script src="things.js"></script>
+<script src="sound.js"></script>
+<script src="items.js"></script>
+<script src="bears.js"></script>
+<script src="fx.js"></script>
+<script src="show.js"></script>
+<script src="app.js"></script>
+<script src="save.js"></script>
+<script src="scenes.js"></script>
+<script src="life.js"></script>
+<script src="voice.js"></script>
+<script src="closet.js"></script>
+<script src="reward.js"></script>
+<script src="story.js"></script>
+<script src="title.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

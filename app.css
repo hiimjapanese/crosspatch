@@ -1,0 +1,18 @@
+/* Only in the app copy. Netlify's free plan puts a badge (199 by 61) in the bottom right corner, so a strip there stays free from the start
+   and nothing has to move when the badge arrives. If the plan ever changes: BADGE = False in build.py. */
+:root.nb{--nb:62px}
+html.nb .view{padding-bottom:max(var(--nb),env(safe-area-inset-bottom))!important}
+html.nb body.tall #world{padding-bottom:calc(var(--nb) + 6px)!important}html.nb body.tall #wStage{flex:0 1 auto;min-height:0}
+html.nb body:not(.low) #finale{padding-bottom:calc(var(--nb) + 8px)}
+/* wide screens: the letters move over a little instead, so the board keeps its size */
+html.nb body:not(.tall):not(.low) #play{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+html.nb body:not(.tall):not(.low) #keys{padding-right:clamp(0px,calc(1180px - 100vw),200px)}
+html.nb body:not(.tall):not(.low):not(.touch) #lists{margin-bottom:calc(var(--nb) - 8px)}
+html.nb body.low #play{padding-bottom:5px!important}html.nb body.low #keys{padding-bottom:calc(var(--nb) - 5px)}
+html.nb #sheet{max-height:calc(100% - 2*var(--nb) - 8px)}html.nb body.low #sheet{max-height:94%;left:calc(50% - 80px)}
+/* from the home screen: the picture runs under the clock, right to the edges */
+@media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+#sheet .steps{margin:12px 0 0;padding:0 6px 0 34px;font-size:17px;line-height:1.35}#sheet .steps li{padding:6px 0 6px 4px}#sheet .steps li::marker{font-weight:900;color:var(--c)}#sheet .steps svg{width:24px;height:24px;vertical-align:-5px;color:var(--c)}
+#sheet .code{font:400 clamp(32px,10vw,42px)/1 "Lilita One",Nunito,sans-serif;letter-spacing:.09em;text-align:center;color:var(--d);background:linear-gradient(#ffffff59,#ffffff59),var(--purl),#ffe59a;border-radius:16px;padding:16px 6px;margin-top:12px;white-space:pre}
+#sheet .pad{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}#sheet .pad button{height:50px;border-radius:11px;background:linear-gradient(#fff9ef66,#fff9ef66),var(--purl),var(--paper);box-shadow:0 3px 0 #0005;font-weight:900;font-size:21px;display:grid;place-items:center}#sheet .pad .w{background:var(--knit),var(--d);color:#fff}#sheet .pad svg{width:26px;height:26px}
+#sheet .oops{color:#b3122f}
