@@ -52,7 +52,7 @@ a.pill{text-decoration:none;font-size:16px;line-height:1.5}.pill{padding:10px 18
 
 /* one place: pick a patch */
 #world,#quilt{display:flex;flex-direction:column;gap:8px}
-#wSub{color:#fff;text-align:center;font-size:17px;text-shadow:0 2px 0 #0007,0 0 10px #0007}
+#wSub{align-self:center;color:#fff;text-align:center;font-size:16px;line-height:1.25;text-shadow:0 1px 2px #000a;background:var(--knit),var(--d);border-radius:12px;padding:4px 14px 5px;box-shadow:0 3px 0 #0004}
 .patches{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,1.5vw,20px);width:min(100%,1080px);margin:auto}
 .patch{position:relative;width:clamp(104px,17vw,190px);background:var(--page);border-radius:20px;padding:8px 8px 10px;box-shadow:0 5px 0 var(--d),0 12px 20px #0005;transition:transform .16s}
 .patch b{display:block;font-size:clamp(15px,1.7vw,20px);line-height:1.05;margin-top:7px;color:var(--d)}.patch small{display:block;font-size:13px;color:#6d4a5c}
@@ -77,7 +77,7 @@ a.pill{text-decoration:none;font-size:16px;line-height:1.5}.pill{padding:10px 18
 #pStage .bear{position:absolute;bottom:0;height:auto;margin:0}
 #pStage .b0{width:min(74%,300px);left:50%;translate:-50% 0}#pStage .b1{width:min(50%,200px);left:-3%;bottom:clamp(180px,37cqh,380px)}#pStage .b2{width:min(50%,200px);right:-3%;bottom:clamp(180px,37cqh,380px)}
 /* the two friends share a swing that hangs from the top of the screen */
-#pStage{--sw:min(112%,420px)}.swing{position:absolute;left:50%;translate:-50% 0;width:var(--sw);bottom:calc(clamp(180px,37cqh,380px) - 1.6vw);aspect-ratio:936/260;background:url(img/swing.webp) center/100% 100%}
+#pStage{--sw:min(107%,420px)}.swing{position:absolute;left:50%;translate:-50% 0;width:var(--sw);bottom:calc(clamp(180px,37cqh,380px) - 1.6vw);aspect-ratio:936/260;background:url(img/swing.webp) center/100% 100%}
 .swing::before{content:"";position:absolute;left:7.27%;right:7.27%;bottom:calc(100% - 1px);height:100cqh;background:url(img/rope.webp) left bottom/3.75% auto repeat-y,url(img/rope.webp) right bottom/3.75% auto repeat-y}body:is(.tall,.low) .swing{display:none}
 #play .bar{position:relative;z-index:3}
 #pSay{position:absolute;z-index:5;left:50%;translate:-50% 0;top:2%;width:max-content;max-width:min(96%,290px);opacity:0;transition:opacity .18s;pointer-events:none;font-size:17px}
@@ -250,7 +250,7 @@ body.tall #sBox{min-height:150px}body.tall #story{grid-template-rows:46px minmax
 body.low #story>.talkbox:has(#sCard:not([hidden])){grid-area:2/1/3/3;width:min(100%,740px);height:100%}body.low #story .letter{max-width:none;width:100%;display:grid;grid-auto-flow:column;grid-template:repeat(4,auto)/1fr 1fr;gap:0 22px}body.low #sCard{align-self:center;margin:0}body.low #sCard.strips{width:100%}body.low #story{grid-template:40px minmax(0,1fr) auto/minmax(0,1.1fr) minmax(0,1fr);gap:4px 10px}body.low #story .bar{grid-column:1/3}body.low #story>#sDots{grid-row:3}body.low #sStage{grid-area:2/1}body.low #story>.talkbox{grid-area:2/2;align-self:center;align-items:center}body.low #sBox{margin:0;min-height:120px}body.low #sBox::after{display:none}body.low #sDots{grid-column:1/3}body.low .letter p{font-size:12px!important;padding:2px}body.low .letter .gap{height:10px}body.low #sCard.photo img{max-height:62cqh;border-width:6px}
 
 /* the scenery: the picture, and in front of it everything that lives there (life.js). Nothing in it can be pressed */
-#scene,#life{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#scene{overflow:hidden;transform-origin:50% 60%;background:linear-gradient(#f3a9bd,#f6cdb0 46%,#b9c79a 62%)}
+#scene,#wind,#life{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#scene{overflow:hidden;transform-origin:50% 60%;background:linear-gradient(#f3a9bd,#f6cdb0 46%,#b9c79a 62%)}
 
 /* the title screen: a clothesline with ten crocheted patches */
 #title{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;padding:0 0 max(clamp(14px,3.4cqh,34px),env(safe-area-inset-bottom),var(--nb,0px));touch-action:none;overflow:hidden;--c:#e0344f;--d:#7a1630}
@@ -298,3 +298,21 @@ body.low #world .patches{padding-top:12px;margin-block:0 auto}body.low .spot{asp
 
 /* the save code: two small boxes, the code itself is never read by anyone */
 #sheet .copy.code{height:66px;font-size:16px;line-height:1.25;word-break:break-all}#sheet .copy.code+.big{margin-top:9px}#sheet .big+.copy.code{margin-top:18px}#sheet .news{min-height:2.7em;font-weight:900}body.low #sheet .copy.code{height:48px}
+/* ---- small things that move by themselves. Only what is inside a card or a button moves, never the card or the button ---- */
+/* the two friends on their swing */
+.sway{position:absolute;inset:0;transform-origin:50% -40%;animation:sway 5.2s ease-in-out infinite alternate}body:is(.tall,.low) .sway{display:contents}body:is(.tall,.low) #pStage .talk{order:-2}body:is(.tall,.low) #pStage .b1{order:-1}body:is(.tall,.low) #pStage .b2{order:1}@keyframes sway{from{rotate:-.6deg}to{rotate:.6deg}}
+/* the eight places on the first page: each has its own weather, and the bear rocks. What is off the screen rests, or a slow phone has too much to do */
+.card:not(.in) .pic i{display:none}.card:not(.in) .pic img{animation:none}.card .pic img{transform-origin:50% 100%;animation:rock 3.4s calc(var(--n)*-.83s) ease-in-out infinite alternate}@keyframes rock{from{rotate:-2.2deg}to{rotate:2.2deg}}
+.card .pic i{position:absolute;pointer-events:none;width:var(--z,8px);height:var(--z,8px);left:var(--x);top:0;--x:14%;--t:5s;--o:0s;animation:none var(--t) var(--o) linear infinite}.card .pic i:nth-of-type(2){--x:74%;--t:6.3s;--o:-2.1s}.card .pic i:nth-of-type(3){--x:40%;--t:5.6s;--o:-3.9s}.card .pic i:nth-of-type(4){--x:88%;--t:7.1s;--o:-5.2s}.touch .card .pic i:nth-of-type(4){display:none}
+.of-bakery .pic i{width:4px;height:11px;border-radius:3px;background:#ffc845;animation-name:drop}.of-bakery .pic i:nth-of-type(2n){background:#3cc6b4}.of-bakery .pic i:nth-of-type(3){background:#fff}
+.of-snow .pic i{border-radius:50%;background:#fff;animation-name:drop}.of-garden .pic i{--z:9px;border-radius:80% 10%;background:#ffb3cf;animation-name:drop}.of-garden .pic i:nth-of-type(2n){background:#fff3b0}
+@keyframes drop{from{transform:translate(0,-14px)}33%{transform:translate(9px,60px) rotate(120deg)}66%{transform:translate(-7px,130px) rotate(250deg)}to{transform:translate(6px,230px) rotate(400deg)}}
+.of-ocean .pic i{--z:11px;border-radius:50%;border:2px solid #ffffffd9;background:#ffffff30;animation-name:climb}.of-ocean .pic i:nth-of-type(2n){--z:7px}.of-camp .pic i{--z:5px;border-radius:50%;background:#ffb03a;box-shadow:0 0 6px 2px #ff7a2b99;animation-name:climb}
+@keyframes climb{from{transform:translate(0,215px);opacity:0}15%{opacity:1}50%{transform:translate(9px,105px)}85%{opacity:1}to{transform:translate(-5px,-8px);opacity:0}}
+.of-space .pic i{--z:15px;top:calc(var(--x)*.42);background:#fff3b0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);--t:2.7s;animation-name:blink}.of-space .pic i:nth-of-type(2n){--t:3.6s}.of-space .pic i:nth-of-type(2){top:9%}.of-movies .pic i{--z:12px;top:calc(var(--x)*.5);background:#ffe9a8;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);--t:2.2s;animation-name:blink}.of-movies .pic i:nth-of-type(2n){--t:3.1s}
+@keyframes blink{0%,100%{transform:scale(0) rotate(0)}50%{transform:scale(1) rotate(60deg)}}
+.of-spooky .pic i{--z:30px;left:0;top:calc(var(--x)*.45);background:url(img/q_ghost.webp) center/contain no-repeat;--t:11s;animation-name:haunt}.of-spooky .pic i:nth-of-type(n+3){display:none}.of-spooky .pic i:nth-of-type(2){--z:22px;--x:20%;--t:14s;animation-direction:reverse}
+@keyframes haunt{0%,100%{transform:translate(6px,0) rotate(-8deg)}25%{transform:translate(40px,14px) rotate(8deg)}50%{transform:translate(92px,-2px) rotate(-6deg)}75%{transform:translate(48px,8px) rotate(6deg)}}
+/* the five buttons below take turns to wiggle */
+.dock i:not(.yarn){animation:jiggle 11s calc(var(--i)*2.2s) ease-in-out infinite}@keyframes jiggle{0%,8%,100%{transform:none}1.5%{transform:rotate(-9deg) scale(1.08)}3%{transform:rotate(8deg) scale(1.1)}4.5%{transform:rotate(-6deg) scale(1.06)}6%{transform:rotate(4deg)}}
+body.calm :is(.sway,.card .pic img,.dock i){animation:none}body.calm .card .pic i{display:none}@media(prefers-reduced-motion:reduce){:is(.sway,.card .pic img,.dock i){animation:none!important}.card .pic i{display:none!important}}
