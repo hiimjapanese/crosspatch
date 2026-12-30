@@ -219,13 +219,14 @@ function talk() {
   if (self !== top) hold(true);
   Voice.listen({
     state(k) { if (k === 'on') hold(false); const b = $('cMic'); b.classList.toggle('on', k === 'on'); b.classList.toggle('wait', k === 'wait'); b.setAttribute('aria-pressed', !!k); Sound.hush(!!k); if (!here()) return; if (k === 'on') say('I\u2019m listening. Say the word!', 0, 1e4); else if (!k) $('pSay').classList.remove('on'); },
-    cue(t) { if (here()) say(t, 0, 4000); },
+    word: () => cur().a.toLowerCase(), cue(t) { if (here()) say(t, 0, 4000); },
     part(t) { if (here()) say(`\u201c${cap(t.toLowerCase())}\u2026\u201d`, 0, 6000); },
     sure: l => here() && !S().opt.wait && !cur().ok && !!Voice.hear(l, cur()).right,
     heard(l) { if (!S().opt.spoke) { S().opt.spoke = true; Save.put(); } const m = here() && obey(l); if (m) { say(m, 0, 4200); Sound.fx('wrong'); } },
     fail(k) { if (!here()) return; if (k === 'quiet') return say('I didn\u2019t hear anything. Try again!', 0, 3200); setTimeout(() => here() && $('sheet').hidden && sayBox(WHY[k]), k === 'blocked' && self !== top ? 700 : 0); }   // on claude.ai the page loads again by itself after a yes, so give it a moment
   });
 }
+if (self.Ears) Ears.onready = () => view === 'play' && G && !G.over && !Voice.live && say('Now I hear much better. Just tap and talk!', 0, 5000);
 /* Where the game may not listen by itself (Firefox, the Claude app, or claude.ai when the page may not use speech), the microphone of the phone's keyboard or of Windows can still write in a box. */
 function sayBox(why) {
   const o = cur(), touch = body.classList.contains('touch'), win = !touch && /Win/.test(navigator.userAgent), tip = touch ? 'Tap the microphone on your keyboard and say the word. It goes in by itself.' + (IPHONE ? ' No microphone there? Turn on Dictation in Settings, General, Keyboard.' : '') : win ? 'Hold the first key, press the second, then say the word.' : 'Use your computer\u2019s dictation, or type the word.';

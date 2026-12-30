@@ -1,0 +1,3 @@
+Speech recognition that runs on the player's own device. Nothing that is said is sent anywhere.
+vosk.worker.js, vosk.wasm: @lichess-org/vosk-browser 0.0.3 (https://github.com/lichess-org/vosk-browser), after vosk-browser by Ciaran O'Reilly, with Vosk and Kaldi. Apache License 2.0, unchanged.
+model.tar.gz: vosk-model-small-en-us-0.15 by Alpha Cephei (https://alphacephei.com/vosk/models), packed again without its README. Apache License 2.0.

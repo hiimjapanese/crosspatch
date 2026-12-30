@@ -29,9 +29,11 @@ const Voice = (() => {
   }
 
   // ---- the microphone: on for one word, then off again ----
-  /* on.state('wait' | 'on' | ''), on.part(text so far), on.sure(list) -> is that already the answer?, on.heard(list), on.cue(text) when it speaks first, on.fail('none' | 'blocked' | 'dictation' | 'nomic' | 'net' | 'quiet' | 'deaf') */
-  /* iPhones and iPads on iOS 27 hear one word and then nothing more (bugs.webkit.org/show_bug.cgi?id=321436), unless the device says something before every listening and no listening is ever cut short. So there the bear asks "Yes?" first, and a listening that isn't needed any more lingers until it ends by itself. */
-  const FUSSY = APPLE && +(/Version\/(\d+)/.exec(navigator.userAgent)?.[1] ?? 99) >= 27, ONCE = 'crosspatch-ear'; let old = null, after = null, silent = 0, voice = null, met = false; try { met = !!localStorage.getItem(ONCE); } catch { }
+  /* on.state('wait' | 'on' | ''), on.part(text so far), on.sure(list) -> is that already the answer?, on.heard(list), on.cue(text) when it speaks first, on.word() -> the answer, on.fail('none' | 'blocked' | 'dictation' | 'nomic' | 'net' | 'quiet' | 'deaf') */
+  /* iPhones and iPads on iOS 27 hear one word and then nothing more (bugs.webkit.org/show_bug.cgi?id=321436), unless the device says something before every listening and no listening is ever cut short. So there, until the game has its own ears, the bear asks "Yes?" first, and a listening that isn't needed any more lingers until it ends by itself. */
+  const DEAF = APPLE && +(/Version\/(\d+)/.exec(navigator.userAgent)?.[1] ?? 99) >= 27, ONCE = 'crosspatch-ear'; let old = null, after = null, silent = 0, voice = null, met = false; try { met = !!localStorage.getItem(ONCE); } catch { }
+  /* The game's own ears (web/ears.js, only in the copy with its own address) take over on those devices as soon as they have been fetched: no "Yes?" any more. Also where the browser can't listen at all. */
+  const EARS = self.Ears?.can && (DEAF || off) ? self.Ears : null; if (EARS?.known) addEventListener('pointerdown', () => setTimeout(EARS.load, 1200), { once: true });
   const cut = r => { try { r.abort(); } catch { } };
   function linger(s) {
     const gone = () => { clearTimeout(s.t); s.shut = true; if (old !== s) return; old = null; const f = after; after = null; f?.(); };
@@ -42,7 +44,7 @@ const Voice = (() => {
     try { speechSynthesis.cancel(); voice = new SpeechSynthesisUtterance('Yes?'); voice.lang = 'en-US'; voice.onend = voice.onerror = go; speechSynthesis.speak(voice); t = setTimeout(() => { speechSynthesis.cancel(); go(); }, 3000); } catch { go(); }
   }
   function listen(on) {
-    stop(); if (off) return on.fail('none'); let s = null, best = [], over = false, t = 0, early = 0;
+    stop(); EARS?.load(); const own = !!EARS?.ready, FUSSY = DEAF && !own; if (off && !own) return on.fail('none'); if (own && old) { const o = old; old = after = null; clearTimeout(o.t); cut(o.r); } let s = null, best = [], over = false, t = 0, early = 0;
     const arm = (ms, f) => { clearTimeout(t); t = setTimeout(f, ms); };
     const end = (f, v) => { if (over) return; over = true; clearTimeout(t); clearTimeout(early); if (now === end) now = null; if (s && !s.shut) FUSSY ? linger(s) : cut(s.r); on.state(''); if (v !== 'quiet') silent = 0; else if (FUSSY && ++silent > 1) v = 'deaf'; f?.(v); };
     const done = () => best.length ? end(on.heard, best) : end(on.fail, 'quiet');
@@ -58,7 +60,7 @@ const Voice = (() => {
       r.onerror = e => { const k = e.error; if (k === 'aborted') return end(); if (k === 'not-allowed' || k === 'service-not-allowed') return end(on.fail, k === 'service-not-allowed' && APPLE ? 'dictation' : 'blocked'); end(on.fail, k === 'audio-capture' ? 'nomic' : k === 'network' || k === 'language-not-supported' ? 'net' : 'quiet'); };
       r.onend = () => { s.shut = true; done(); };
     }
-    const begin = () => { if (over) return; const r = new SR(); s = { r }; r.lang = 'en-US'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 8; bind(); try { r.start(); } catch { s = null; end(on.fail, 'none'); } };
+    const begin = () => { if (over) return; const r = own ? new EARS.Rec() : new SR(); s = { r }; if (own) r.word = on.word?.() || ''; r.lang = 'en-US'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 8; bind(); try { r.start(); } catch { s = null; end(on.fail, 'none'); } };
     const first = () => { if (over) return; if (!FUSSY || !met) return begin(); on.cue?.('Yes?'); ask(begin); };   // the very first time the browser asks for the microphone, and that has to come straight from the tap
     now = end; fin = () => { if (!s) return end(); if (FUSSY) return best.length ? done() : end(); try { s.r.stop(); } catch { } arm(900, done); };
     on.state('wait'); arm(45000, () => end());   // long enough to answer the browser's question about the microphone
