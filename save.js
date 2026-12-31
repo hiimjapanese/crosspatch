@@ -1,7 +1,8 @@
 /* Progress. Always kept on this device, so nobody ever has to sign in. The app copy can also keep it under a quilt code (web/app.js, web/quilt.js).
    iPhones, iPads and Macs: inside claude.ai's page Safari throws localStorage away as soon as it is closed (webkit.org/tracking-prevention). So there a cookie holds everything a second time, squeezed very small by Pack. The save code in the settings is the same text. */
 const Pack = (() => {
-  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+.', NAME = 'CROSSPATCH-', T0 = Date.UTC(2026, 11, 1), OPT = ['wait', 'music', 'sfx', 'calm', 'mic', 'story', 'spoke'], CLUE = ['rise', 'easy', 'tricky'], SLOT = ['head', 'face', 'neck', 'back'];
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+.', NAME = 'CROSSPATCH-', T0 = Date.UTC(2026, 11, 1), OPT = ['wait', 'music', 'sfx', 'calm', 'mic', 'story', 'spoke'], CLUE = ['rise', 'easy', 'tricky'], SLOT = ['head', 'face', 'neck', 'back', 'body'];   // new places only at the end; codes that begin with 1 know only the first four
+ 
   const id = s => typeof s === 'string' && /^[A-Za-z0-9][\w-]{0,23}$/.test(s), dayNo = d => /^\d{4}-\d\d-\d\d$/.test(d) ? Math.round((Date.parse(d) - T0) / 864e5) : -1, dayOf = n => new Date(T0 + n * 864e5).toISOString().slice(0, 10), whole = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
   const LET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-', check = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return A[h & 63] + A[h >>> 6 & 63] + A[h >>> 12 & 63]; };
   /* Bits. num: five at a time, the first says whether more follow. */
@@ -18,20 +19,20 @@ const Pack = (() => {
     list(boardsOf(d).slice(0, boards), ([k, v]) => { const n = k.startsWith('day') ? dayNo(k.slice(3)) : -1; w.bit(n >= 0); n >= 0 ? w.num(n) : key(k); w.time(v.t); w.num(v.h); const s = Array.isArray(v.s) && v.s.length === 3; w.bit(s); if (s) v.s.forEach(w.num); w.bit(id(v.b)); if (id(v.b)) name(v.b); w.num(v.f.length); for (const c of v.f) { const q = c.charCodeAt(0) - 65; w.bit(q >= 0 && q < 26); if (q >= 0 && q < 26) w.bits(q, 5); } });
     w.num(Math.max(0, CLUE.indexOf(d.opt.clue))); for (const o of OPT) w.bits(typeof d.opt[o] !== 'boolean' ? 0 : d.opt[o] ? 3 : 2, 2); w.bit(id(d.last)); if (id(d.last)) key(d.last);
     const h = pen(); h.num(names.length); for (const s of names) { h.num(s.length); for (const c of s) h.bits(LET.indexOf(c), 6); }
-    const b = h.b.concat(w.b); let out = '1'; for (let i = 0; i < b.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) v = v * 2 + (b[i + j] || 0); out += A[v]; } return out + check(out);
+    const b = h.b.concat(w.b); let out = '2'; for (let i = 0; i < b.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) v = v * 2 + (b[i + j] || 0); out += A[v]; } return out + check(out);
   }
   const boardsOf = d => Object.entries(d.prog).filter(([k, v]) => id(k) && v && typeof v.f === 'string').sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
   /* When it doesn't fit, the oldest half-done puzzles stay behind first. What is finished always comes along. */
   function pack(d, max = Infinity) { const n = boardsOf(d).length; let s = ''; for (let i = 0; i < n + 3; i++) { s = write(d, Math.max(0, n - i), Math.max(0, i - n)); if (s.length <= max) return s; } return ''; }
   function unpack(s) {
     try {
-      s = String(s).replace(/\s+/g, ''); const at = s.toUpperCase().indexOf(NAME); if (at >= 0) s = s.slice(at + NAME.length); if (s[0] !== '1' || s.length < 5 || check(s.slice(0, -3)) !== s.slice(-3)) return null;
+      s = String(s).replace(/\s+/g, ''); const at = s.toUpperCase().indexOf(NAME); if (at >= 0) s = s.slice(at + NAME.length); if (!/^[12]/.test(s) || s.length < 5 || check(s.slice(0, -3)) !== s.slice(-3)) return null;
       const b = []; for (const c of s.slice(1, -3)) { const v = A.indexOf(c); if (v < 0) return null; for (let j = 5; j >= 0; j--) b.push(v >> j & 1); } let p = 0;
       const bit = () => { if (p >= b.length) throw 0; return b[p++]; }, bits = n => { let v = 0; while (n--) v = v * 2 + bit(); return v; }, num = () => { let v = 0, m = 1, more; do { more = bit(); v += bits(4) * m; m *= 16; } while (more); return v; }, time = () => { const v = num(); return v ? T0 + v * 1e3 : 1; }, list = f => { for (let n = num(); n > 0; n--) f(); };
       const names = []; list(() => { let t = ''; for (let n = num(); n > 0; n--) t += LET[bits(6)]; names.push(t); }); const name = () => { const t = names[num()]; if (!id(t)) throw 0; return t; }, key = () => bit() ? name() + num() : name();
       const d = { v: 2, done: {}, prog: {}, days: {}, plus: { y: {}, b: {}, own: {}, wear: {}, seen: {}, row: 0 }, opt: {}, last: null }, P = d.plus, score = k => { let y = 0; if (bit()) y = P.y[k] = num(); if (bit()) P.b[k] = bit() ? y : num(); };
       list(() => { const k = key(), gold = !!bit(), easy = !!bit(), tricky = !!bit(); d.done[k] = { t: time(), gold, easy, tricky }; }); list(() => score(key())); let day = 0; list(() => { day += num(); const k = dayOf(day); if (bit()) d.days[k] = bit() ? 2 : 1; score('day' + k); });
-      list(() => { P.own[key()] = 1; }); list(() => { P.seen[key()] = 1; }); P.row = num(); list(() => { const k = key(), v = P.wear[k] = { t: time() }; for (const s of SLOT) if (bit()) v[s] = key(); });
+      list(() => { P.own[key()] = 1; }); list(() => { P.seen[key()] = 1; }); P.row = num(); list(() => { const k = key(), v = P.wear[k] = { t: time() }; for (const q of s[0] === '1' ? SLOT.slice(0, 4) : SLOT) if (bit()) v[q] = key(); });
       list(() => { const k = bit() ? 'day' + dayOf(num()) : key(), v = d.prog[k] = { t: time(), h: num() }; if (bit()) v.s = [num(), num(), num()]; if (bit()) v.b = name(); v.f = ''; for (let n = num(); n > 0; n--) v.f += bit() ? String.fromCharCode(65 + bits(5)) : ' '; });
       d.opt.clue = CLUE[num()] || 'rise'; for (const o of OPT) { const v = bits(2); if (v) d.opt[o] = v === 3; } if (bit()) d.last = key(); return d;
     } catch { return null; }
@@ -46,7 +47,7 @@ const Save = (() => {
   function mergePlus(a, b) {
     let hit = false; if (!b || typeof b !== 'object') return hit; const id = k => /^[\w-]{1,24}$/.test(k), num = v => Number.isFinite(v) && v > 0 && v < 1e7, all = o => o && typeof o === 'object' ? Object.entries(o).filter(([k]) => id(k)).slice(0, 4000) : [];
     for (const f of ['y', 'b', 'own', 'seen']) for (const [k, v] of all(b[f])) if (num(v) && !(a[f][k] >= v)) { a[f][k] = v; hit = true; } if (num(b.row) && !(a.row >= b.row)) { a.row = b.row; hit = true; }
-    for (const [k, v] of all(b.wear)) if (v && num(v.t / 1e6) && !(a.wear[k]?.t >= v.t)) { a.wear[k] = { t: v.t }; for (const s of ['head', 'face', 'neck', 'back']) if (typeof v[s] === 'string' && id(v[s])) a.wear[k][s] = v[s]; hit = true; } return hit;
+    for (const [k, v] of all(b.wear)) if (v && num(v.t / 1e6) && !(a.wear[k]?.t >= v.t)) { a.wear[k] = { t: v.t }; for (const s of ['head', 'face', 'neck', 'back', 'body']) if (typeof v[s] === 'string' && id(v[s])) a.wear[k][s] = v[s]; hit = true; } return hit;
   }
   const clean = d => { const o = fresh(); if (!d || typeof d !== 'object') return o; for (const k of ['done', 'prog', 'days']) if (d[k] && typeof d[k] === 'object') o[k] = { ...d[k] }; if (d.opt) Object.assign(o.opt, d.opt); if (!(d.v >= 2) && o.opt.clue === 'easy') o.opt.clue = 'rise';   /* until version 2 every clue was easy unless you asked for tricky ones */ if (typeof d.last === 'string') o.last = d.last; mergePlus(o.plus, d.plus); return o; };
   let kept = null; try { kept = JSON.parse(localStorage.getItem(KEY)); } catch { } S = clean(kept);

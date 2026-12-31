@@ -1,10 +1,12 @@
 /* The closet: clothes for the nine bears, paid for with yarn. What a bear has on shows everywhere in the game; a bear with nothing on wears the clothes of the place.
-   Pictures: shop.webp has one square per piece in the order of ITEMS (then the ten faces); items.js and c_*.webp have the moving pieces. All made by art3d/closet.py. */
+   Pictures: shop.webp has one square for each of the first 29 pieces in the order of ITEMS, then the ten faces; shop2.webp has the pieces after those. items.js and c_*.webp have the moving pieces. All made by art3d/closet.py.
+   Clothes for the body are made to measure: they have pictures of their own for every bear (art3d/outfits.py). */
 const Closet = (() => {
-  const $ = id => document.getElementById(id), P = () => Save.s.plus, SLOTS = { head: 'Hats', face: 'Faces', neck: 'Necks', back: 'Backs' }, WHO = ['patch', 'honey', 'cinna', 'luna', 'blue', 'flurry', 'domino', 'specs', 'rosie'];
+  const $ = id => document.getElementById(id), P = () => Save.s.plus, SLOTS = { body: 'Clothes', head: 'Hats', face: 'Faces', neck: 'Necks', back: 'Backs' }, WHO = ['patch', 'honey', 'cinna', 'luna', 'blue', 'flurry', 'domino', 'specs', 'rosie'];
   const patches = () => WKEYS.reduce((n, w) => n + WORLDS[w].props.filter((_, i) => Save.s.done[w + i]).length, 0);
   /* id, name, where it goes, price (or how it is earned), what Crosspatch thinks of it */
-  const EARN = { crown: ['Sew all forty patches', () => patches() === 40], halo: ['Sew a whole place in gold stitches', () => WKEYS.some(w => WORLDS[w].props.every((_, i) => Save.s.done[w + i]?.gold))], rainbow: ['Solve the daily puzzle 7 days in a row', () => Reward.streak().best >= 7, 7], angel: ['Solve the daily puzzle 30 days in a row', () => Reward.streak().best >= 30, 30], medal: ['Get 10 words right in a row', () => P().row >= 10], shawl: ['Read the story to its end', () => !!P().seen.end] };
+  const EARN = { crown: ['Sew all forty patches', () => patches() === 40], halo: ['Sew a whole place in gold stitches', () => WKEYS.some(w => WORLDS[w].props.every((_, i) => Save.s.done[w + i]?.gold))], rainbow: ['Solve the daily puzzle 7 days in a row', () => Reward.streak().best >= 7, 7], angel: ['Solve the daily puzzle 30 days in a row', () => Reward.streak().best >= 30, 30], medal: ['Get 10 words right in a row', () => P().row >= 10], shawl: ['Read the story to its end', () => !!P().seen.end], quiltcoat: ['Sew twenty patches', () => patches() >= 20], grad: ['Solve ten puzzles of the day', () => Object.keys(Save.s.days).length >= 10] };
+  const OLD = 29;   // so many pieces are in shop.webp
   const ITEMS = [
     ['party', 'Party hat', 'head', 100, 'Whose party? Mine? No.'], ['beret', 'Beret', 'head', 150, 'I feel like painting something gray.'], ['propeller', 'Propeller cap', 'head', 250, 'If I take off, tell Honey I tried.'], ['pirate', 'Pirate hat', 'head', 450, 'Arr. That\u2019s all I have.'],
     ['wizard', 'Wizard hat', 'head', 750, 'I cast: nap.'], ['frog', 'Frog hat', 'head', 400, 'I\u2019m not a frog. I just have one.'], ['strawberry', 'Strawberry hat', 'head', 400, 'I\u2019m a snack now. Wonderful.'], ['mushroom', 'Mushroom cap', 'head', 500, 'Good. Nobody bothers a mushroom.'],
@@ -12,22 +14,33 @@ const Closet = (() => {
     ['nightcap', 'Nightcap', 'head', 200, 'Finally. Clothes for my hobby.'], ['crown', 'Golden crown', 'head', 0, 'King of the quilt. Bow. Or don\u2019t.'], ['halo', 'Halo', 'head', 0, 'I didn\u2019t do it. Whatever it was.'],
     ['round', 'Round glasses', 'face', 150, 'I can see everyone now. Hm.'], ['hearts', 'Heart glasses', 'face', 250, 'Everything looks lovely. Take them off.'], ['mustache', 'Mustache', 'face', 180, 'You\u2019ve never met me before. Good day.'], ['clown', 'Clown nose', 'face', 80, 'Honk it once and we\u2019re done here.'], ['eyepatch', 'Eyepatch', 'face', 200, 'I lost it in a pie fight.'],
     ['bowtie', 'Bow tie', 'neck', 120, 'I\u2019m not dressed up. I\u2019m gift-wrapped.'], ['bandana', 'Bandana', 'neck', 150, 'This campfire isn\u2019t big enough for two bears.'], ['rainbow', 'Rainbow scarf', 'neck', 0, 'It\u2019s loud. It\u2019s warm. It stays.'], ['lei', 'Flower necklace', 'neck', 300, 'Aloha. That means leave me alone, I hope.'], ['medal', 'Gold medal', 'neck', 0, 'First place in being right.'], ['shawl', 'Grandma\u2019s shawl', 'neck', 0, 'It smells like her kitchen.'],
-    ['cape', 'Hero cape', 'back', 600, 'I can fly. Downward.'], ['butterfly', 'Butterfly wings', 'back', 900, 'I was a very grumpy caterpillar.'], ['angel', 'Angel wings', 'back', 0, 'Somebody up there made a mistake.']
-  ].map(([id, name, slot, price, line], i) => ({ id, name, slot, price, line, i })), BY = Object.fromEntries(ITEMS.map(t => [t.id, t]));
+    ['cape', 'Hero cape', 'back', 600, 'I can fly. Downward.'], ['butterfly', 'Butterfly wings', 'back', 900, 'I was a very grumpy caterpillar.'], ['angel', 'Angel wings', 'back', 0, 'Somebody up there made a mistake.'],
+    /* from here on in shop2.webp, in the order of MORE in art3d/pack_closet.py */
+    ['cowboy', 'Cowboy hat', 'head', 350, 'Howdy. Now leave.'], ['topper', 'Top hat', 'head', 550, 'There\u2019s no rabbit in it. I checked.'], ['duck', 'Little duck', 'head', 450, 'It thinks I\u2019m a pond.'], ['dino', 'Dino hat', 'head', 450, 'The last of my kind. Good.'], ['octopus', 'Octopus', 'head', 600, 'It won\u2019t let go of me. Clingy.'],
+    ['phones', 'Headphones', 'head', 400, 'I can\u2019t hear you. That\u2019s the idea.'], ['pancakes', 'Pancakes', 'head', 350, 'Breakfast, always within reach.'], ['daisies', 'Daisy crown', 'head', 300, 'Rosie made it. So I wear it.'], ['grad', 'Graduation cap', 'head', 0, 'I know all the words. Some of them twice.'], ['cloud', 'Rainbow cloud', 'head', 650, 'My own weather. Finally.'],
+    ['shades', 'Sunglasses', 'face', 220, 'I\u2019m not asleep. You can\u2019t prove it.'], ['starry', 'Star glasses', 'face', 280, 'I see stars. Again.'], ['monocle', 'Monocle', 'face', 320, 'Indubitably. Whatever that means.'], ['beard', 'White beard', 'face', 380, 'That clue took me a while.'], ['bubble', 'Bubble gum', 'face', 260, 'Pop it and you buy the next one.'], ['mask', 'Hero mask', 'face', 240, 'Nobody knows it\u2019s me. Don\u2019t tell.'],
+    ['pearls', 'Pearl necklace', 'neck', 380, 'Got them from an oyster. It was rude.'], ['cozy', 'Pompom scarf', 'neck', 320, 'Two pompoms. Don\u2019t touch either.'], ['bell', 'Big bell', 'neck', 220, 'Now you\u2019ll hear me leaving.'], ['camera', 'Camera', 'neck', 420, 'Say cheese. Then bring some.'],
+    ['batwings', 'Bat wings', 'back', 700, 'I like to hang around. Alone.'], ['balloons', 'Balloons', 'back', 550, 'If I float off, keep my pie warm.'], ['jetpack', 'Jetpack', 'back', 1100, 'To the kitchen. Fast.'], ['shell', 'Turtle shell', 'back', 500, 'I\u2019m home. Nobody else is.'], ['peacock', 'Peacock tail', 'back', 1000, 'Look at it. That\u2019s enough looking.'],
+    ['sweater', 'Winter sweater', 'body', 600, 'Wool on wool. Very me.'], ['pajamas', 'Bunny pajamas', 'body', 550, 'My feet have faces. Don\u2019t ask.'], ['overalls', 'Overalls', 'body', 500, 'Now I look like I work. I don\u2019t.'], ['tutu', 'Tutu', 'body', 700, 'One twirl. One. Then I sit.'], ['dress', 'Daisy dress', 'body', 700, 'It has flowers. I have opinions.'],
+    ['raincoat', 'Raincoat', 'body', 650, 'Your move, rain.'], ['beesuit', 'Bee suit', 'body', 800, 'Buzz. There. I said it.'], ['dinosuit', 'Dino suit', 'body', 850, 'Rawr. That means go away.'], ['hula', 'Grass skirt', 'body', 450, 'It tickles. Tell no one.'], ['herosuit', 'Hero suit', 'body', 900, 'I save naps.'],
+    ['tuxedo', 'Tuxedo', 'body', 1200, 'I was told there would be cake.'], ['spacesuit', 'Space suit', 'body', 1300, 'Up there nobody hears me grumble.'], ['robe', 'King\u2019s robe', 'body', 1600, 'Kneel. Or bring honey.'], ['quiltcoat', 'Patchwork coat', 'body', 0, 'Every piece of it is ours.']
+  ].map(([id, name, slot, price, line], i) => ({ id, name, slot, price, line, i: i < OLD ? i : i - OLD + 40 })), BY = Object.fromEntries(ITEMS.map(t => [t.id, t]));
   const has = id => BY[id].price ? !!P().own[id] : EARN[id][1](), gifts = () => Object.keys(EARN).filter(id => EARN[id][1]()), spent = () => ITEMS.reduce((n, t) => n + (t.price && P().own[t.id] ? t.price : 0), 0);
   const on = who => Object.fromEntries(Object.keys(SLOTS).map(s => [s, P().wear[who]?.[s]]).filter(([s, id]) => BY[id]?.slot === s && has(id)));
-  const order = o => ['back', 'neck', 'face', 'head'].map(s => o[s]).filter(Boolean);
+  const order = o => ['body', 'back', 'neck', 'face', 'head'].map(s => o[s]).filter(Boolean);
   Bears.look = who => order(on(who));
   const nextDays = best => Object.entries(EARN).filter(([, e]) => e[2] > best).map(([id, e]) => ({ n: e[2], name: BY[id].name })).sort((a, b) => a.n - b.n)[0];
-  const pic = i => `background-position:${i % 8 / 7 * 100}% ${Math.floor(i / 8) / 4 * 100}%`;   // shop.webp is 8 by 5 squares
+  const pic = i => `${i < 40 ? '' : 'background-image:url(img/shop2.webp);'}background-position:${i % 8 / 7 * 100}% ${Math.floor(i % 40 / 8) / 4 * 100}%`;   // both pictures are 8 by 5 squares
 
   // ---- the page ----
-  let ui = null, who = 'patch', tab = 'head', pickd = null, last = null, bear = null;
-  const face = w => ITEMS.length + WHO.indexOf(w);
+  let ui = null, who = 'patch', tab = 'body', pickd = null, last = null, bear = null;
+  const face = w => OLD + WHO.indexOf(w);
+  /* An arrow at the bottom edge of the clothes as long as there are more below. It takes no room, so nothing moves when it comes or goes, and it is part of the list, so a finger that starts on it can scroll too. */
+  let arrow = null; const more = () => { const G = $('kGrid'); arrow?.classList.toggle('on', G.scrollTop + G.clientHeight < G.scrollHeight - 14); };
   function open(w) {
     ui.stop(); if (w) who = w; ui.show('closet'); ui.place('home'); Sound.play('home'); Sound.level(1); pickd = last = null;
     $('kFaces').innerHTML = ''; for (const w of WHO) { const b = ui.el('button', '', `<i style="${pic(face(w))}"></i>`); b.setAttribute('aria-label', BEARS[w]); b.dataset.w = w; b.onclick = () => { if (who === w) return; who = w; pickd = last = null; Sound.fx('squeak', WHO.indexOf(w)); draw(true); }; $('kFaces').append(b); }
-    $('kTabs').innerHTML = ''; for (const [s, n] of Object.entries(SLOTS)) { const b = ui.el('button'); b.textContent = n; b.dataset.s = s; b.onclick = () => { tab = s; pickd = null; Sound.fx('tap'); draw(); $('kGrid').scrollTop = 0; }; $('kTabs').append(b); }
+    $('kTabs').innerHTML = ''; for (const [s, n] of Object.entries(SLOTS)) { const b = ui.el('button'); b.textContent = n; b.dataset.s = s; b.onclick = () => { tab = s; pickd = null; Sound.fx('tap'); draw(); $('kGrid').scrollTop = 0; more(); }; $('kTabs').append(b); }
     draw(true);
   }
   function draw(fresh) {
@@ -35,9 +48,9 @@ const Closet = (() => {
     const t = BY[pickd], all = t ? { ...w, [t.slot]: t.id } : w; bear.dress(order(all), true); bear.mood('idle'); $('kName').textContent = BEARS[who]; $('kYarn').textContent = Reward.left();
     for (const b of $('kFaces').children) b.setAttribute('aria-pressed', b.dataset.w === who); for (const b of $('kTabs').children) b.setAttribute('aria-pressed', b.dataset.s === tab);
     const G = $('kGrid'), y = G.scrollTop; G.innerHTML = ''; for (const t of ITEMS.filter(t => t.slot === tab)) {
-      const own = has(t.id), b = ui.el('button', `it${own ? ' own' : ''}${w[t.slot] === t.id ? ' on' : ''}${!own && !t.price ? ' lock' : ''}`, `<i style="${pic(t.i)}"></i><b></b><small></small>`); b.querySelector('b').textContent = t.name; b.querySelector('small').innerHTML = w[t.slot] === t.id ? 'Wearing it' : own ? 'Yours' : t.price ? `<i class="yarn"></i>${t.price}` : 'To earn'; b.setAttribute('aria-pressed', pickd === t.id);
+      const own = has(t.id), b = ui.el('button', `it${own ? ' own' : ''}${w[t.slot] === t.id ? ' on' : ''}${!own && !t.price ? t.slot === 'body' ? ' lock see' : ' lock' : ''}`, `<i style="${pic(t.i)}"></i><b></b><small></small>`); b.querySelector('b').textContent = t.name; b.querySelector('small').innerHTML = w[t.slot] === t.id ? 'Wearing it' : own ? 'Yours' : t.price ? `<i class="yarn"></i>${t.price}` : 'To earn'; b.setAttribute('aria-pressed', pickd === t.id);
       b.onclick = () => { if (own) { const o = w[t.slot] === t.id; wear(who, t.slot, o ? null : t.id); pickd = null; last = t; Sound.fx(o ? 'del' : 'yarn'); draw(); if (!o) bear.cheer(); } else { pickd = pickd === t.id ? null : t.id; last = t; Sound.fx('pick'); draw(); } }; G.append(b);
-    } G.scrollTop = y; info();
+    } G.append(arrow); G.scrollTop = y; more(); info();
   }
   function info() {
     const t = BY[pickd] || (last && last.slot === tab && has(last.id) ? last : null), B = $('kBuy'), n = Reward.left(), any = order(on(who)).length; $('kWhat').textContent = t ? t.name : any ? `${BEARS[who]} is all dressed up.` : `${BEARS[who]} is wearing nothing but wool.`; $('kLine').textContent = t ? has(t.id) || t.price ? `Crosspatch: \u201C${t.line}\u201D` : `${EARN[t.id][0]}.` : any ? 'These clothes show in every puzzle and in the story.' : 'Then the clothes of each place are used.';
@@ -47,5 +60,5 @@ const Closet = (() => {
   function buy(t) {
     if (Reward.left() < t.price || has(t.id)) return; P().own[t.id] = 1; wear(who, t.slot, t.id); pickd = null; last = t; Sound.fx('buy'); draw(); bear.dance(2600); const r = bear.c.getBoundingClientRect(); Fx.burst(r.left + r.width / 2, r.top + r.height * .4, 46, { v: 1.2 }); Fx.ring(r.left + r.width / 2, r.top + r.height * .45, '#ffe59a', 160);
   }
-  return { start: u => ui = u, open, spent, has, gifts, on, wear, buy, nextDays, ITEMS, BY, EARN, pic, face, get who() { return who; }, try(id) { tab = BY[id].slot; pickd = has(id) ? null : id; last = BY[id]; draw(); } };
+  return { start(u) { ui = u; const G = $('kGrid'); G.addEventListener('scroll', more, { passive: true }); self.ResizeObserver && new ResizeObserver(more).observe(G); arrow = ui.el('button'); arrow.id = 'kMore'; arrow.tabIndex = -1; arrow.setAttribute('aria-label', 'More below'); arrow.onclick = () => { Sound.fx('tap'); G.scrollBy({ top: G.clientHeight * .8, behavior: Bears.calm ? 'auto' : 'smooth' }); }; }, open, spent, has, gifts, on, wear, buy, nextDays, ITEMS, BY, EARN, pic, face, get who() { return who; }, try(id) { tab = BY[id].slot; pickd = has(id) ? null : id; last = BY[id]; draw(); } };
 })();
