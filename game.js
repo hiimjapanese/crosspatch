@@ -270,7 +270,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('pointerdown', () => Sound.start(), true); addEventListener('touchend', () => Sound.start(), true);
 /* the page itself never moves under a finger: only something with more to show can be scrolled, and nothing zooms */
-addEventListener('touchmove', e => { let s = e.touches.length > 1 ? null : e.target; while (s && !(s.matches?.('#home,#sheet,.list') && s.scrollHeight > s.clientHeight + 1 && getComputedStyle(s).overflowY !== 'visible')) s = s.parentElement; if (!s && e.cancelable) e.preventDefault(); }, { passive: false });
+addEventListener('touchmove', e => { let s = e.touches.length > 1 ? null : e.target; while (s && !(s.nodeType === 1 && s.scrollHeight > s.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement; if (!s && e.cancelable) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
 const pet = (b, n) => { const g = n < 12 && Math.random() < .5; Sound.fx(g ? 'grr' : 'squeak', 0); b().cheer(); const r = b().c.getBoundingClientRect(); Fx.burst(r.left + r.width / 2, r.top + r.height * .5, 12, { k: 2, up: 1, pal: ['#ff5d73', '#ff9ec4', '#ffd0dc'] }); };
 $('homeBear').onclick = () => { pet(() => homeBear, total()); $('homeSay').textContent = homeline(total()); }; $('quiltBear').onclick = () => pet(() => quiltBear, total());
